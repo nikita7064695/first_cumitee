@@ -1,5 +1,8 @@
 #include <iostream>
 #include <string>
+#include <map>
+#include <set>
+#include <iomanip>
 using namespace std;
 class Date {
 public:
@@ -27,11 +30,49 @@ bool operator<(const Date& lhs, const Date& rhs) {
 }
 class Database {
 public:
-    void AddEvent(const Date& date, const string& event);
-    bool DeleteEvent(const Date& date, const string& event);
-    int DeleteDate(const Date& date);
-    //Find(const Date& date) const;
-    void Print() const;
+    void AddEvent(const Date& date, const string& event) {
+        storage[date].insert(event);
+    };
+    bool DeleteEvent(const Date& date, const string& event) {
+        if (storage.find(date) != storage.end()) {
+            auto it = storage.find(date);
+            if (it->second.find(event) != it->second.end()) {
+                it->second.erase(event);
+                return true;
+            }
+        }
+        return false;
+    };
+    int DeleteDate(const Date& date) {
+        int deletedEventsAmount;
+        if (storage.find(date) != storage.end()) {
+            auto it = storage.find(date);
+            deletedEventsAmount = it->second.size();
+            storage.erase(it);
+            return deletedEventsAmount;
+        }
+        return 0;
+    };
+    void Find(const Date& date) const {
+        auto it = storage.find(date);
+        if (it != storage.end()) {
+            for (const string& event : it->second) {
+                cout << event << "\n";
+            }
+        }
+    };
+    void Print() const {
+        for (const auto& item : storage) {
+            for (const string& event : item.second) {
+                cout << setfill('0') << setw(4) << item.first.GetYear() << "-"
+                << setfill('0') << setw(2) << item.first.GetMonth() << "-"
+                << setfill('0') << setw(2) << item.first.GetDay() << " "
+                << event << "\n";
+            }
+        }
+    };
+private:
+    map<Date, set<string>> storage;
 };
 
 int main() {
